@@ -18,9 +18,7 @@ app.use((_request, _response, next) => {
     next(createError("The requested route does not exist.", 404));
 });
 
-app.use((error, request, response, next) => {
-    return errorHandler(error, request, response, next);
-});
+app.use(errorHandler);
 
 app.listen(process.env.port, () => {
     console.log(`Server is running on port ${process.env.port}`);
