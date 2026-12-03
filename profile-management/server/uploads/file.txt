@@ -1,0 +1,1 @@
+This folder contains all the files and configurations related to file uploads using Multer.
