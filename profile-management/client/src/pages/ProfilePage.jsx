@@ -10,6 +10,8 @@ const FormInput = ({ label, type = "text", placeholder, value, onChange, name, d
     </div>;
 };
 
+const dummyPicture = "https://via.placeholder.com/150?text=User";
+
 export const ProfilePage = () => {
     
     const [formData, setFormData] = useState({ name: "", username: "", picture: "", phone: "", email: "" });
@@ -19,8 +21,6 @@ export const ProfilePage = () => {
     const [errors, setErrors] = useState({});
     const navigate = useNavigate();
 
-    const dummyPicture = "https://via.placeholder.com/150?text=User";
-
     useEffect(() => {
         const fetchProfile = async () => {
             try {
@@ -29,7 +29,7 @@ export const ProfilePage = () => {
                 setFormData({
                     name: data.name || "",
                     username: data.username || "",
-                    picture: `${import.meta.env.VITE_API_CDN}/${data.picture || dummyPicture}`,
+                    picture: data.picture ? `${import.meta.env.VITE_API_CDN}/${data.picture}` : dummyPicture,
                     phone: data.phone || "",
                     email: data.email || "",
                 });
