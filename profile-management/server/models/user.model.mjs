@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema({
     email: { type: String, required: true, unique: true },
     phone: { type: String, required: true, unique: true },
     password: { type: String, required: true },
-    picture: { type: String, default: "" }
+    picture: { type: String, default: "https://via.placeholder.com/150?text=User" }
 }, { timestamps: true });
 
 export const UserModel = mongoose.model("users", userSchema);

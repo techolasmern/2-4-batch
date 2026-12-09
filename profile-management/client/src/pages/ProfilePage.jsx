@@ -10,8 +10,6 @@ const FormInput = ({ label, type = "text", placeholder, value, onChange, name, d
     </div>;
 };
 
-const dummyPicture = "https://via.placeholder.com/150?text=User";
-
 export const ProfilePage = () => {
     
     const [formData, setFormData] = useState({ name: "", username: "", picture: "", phone: "", email: "" });
@@ -20,6 +18,7 @@ export const ProfilePage = () => {
     const [isEditing, setIsEditing] = useState(false);
     const [errors, setErrors] = useState({});
     const navigate = useNavigate();
+    const [isUploading, setIsUploading] = useState(false);
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -29,7 +28,7 @@ export const ProfilePage = () => {
                 setFormData({
                     name: data.name || "",
                     username: data.username || "",
-                    picture: data.picture ? `${import.meta.env.VITE_API_CDN}/${data.picture}` : dummyPicture,
+                    picture: data.picture,
                     phone: data.phone || "",
                     email: data.email || "",
                 });
@@ -87,6 +86,7 @@ export const ProfilePage = () => {
             payload.append("username", formData.username);
             payload.append("phone", formData.phone);
             if (selectedFile) {
+                setIsUploading(true);
                 payload.append("picture", selectedFile);
             }
 
@@ -101,7 +101,7 @@ export const ProfilePage = () => {
             }
 
             if (response.data?.picture) {
-                setFormData((prev) => ({ ...prev, picture: `${import.meta.env.VITE_API_CDN}/${response.data.picture}` }));
+                setFormData((prev) => ({ ...prev, picture: response.data.picture }));
             } else if (previewUrl) {
                 setFormData((prev) => ({ ...prev, picture: previewUrl }));
             }
@@ -111,6 +111,8 @@ export const ProfilePage = () => {
             setIsEditing(false);
         } catch (error) {
             console.error("Error updating profile:", error);
+        } finally {
+            setIsUploading(false);
         }
     };
 
@@ -121,7 +123,7 @@ export const ProfilePage = () => {
         </div>
 
         <div className="flex flex-col items-center mb-6">
-            <img src={previewUrl || formData.picture || dummyPicture} alt="Profile" className="w-24 h-24 rounded-full object-cover border border-gray-300" />
+            {formData.picture && <img src={previewUrl || formData.picture} alt="Profile" className="w-24 h-24 rounded-full object-cover border border-gray-300" />}
         </div>
 
         <form onSubmit={handleSave} noValidate>
@@ -135,8 +137,9 @@ export const ProfilePage = () => {
             <FormInput label="Phone Number" type="tel" name="phone" placeholder="+1 234 567 8900" value={formData.phone} onChange={handleChange} disabled={!isEditing} error={errors.phone} />
 
             {isEditing ? <div className="flex gap-3 mt-4">
-                <button type="submit" className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold cursor-pointer transition-colors">Save</button>
-                <button type="button" onClick={handleCancel} className="w-full py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded font-semibold cursor-pointer transition-colors">Cancel</button>
+                {!isUploading ? <button type="submit" className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold cursor-pointer transition-colors">Save</button>
+                    : <button type="button" className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold cursor-pointer transition-colors">Uploading...</button>
+                }<button type="button" onClick={handleCancel} className="w-full py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded font-semibold cursor-pointer transition-colors">Cancel</button>
             </div> : <button type="button" onClick={() => setIsEditing(true)} className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold cursor-pointer mt-2 transition-colors">Edit Profile</button>}
         </form>
     </div>;
