@@ -31,7 +31,7 @@ const updateProfile = async (request, response, next) => {
         body.picture = user.picture;
         if (file) {
             const dirName = import.meta.dirname;
-            const file_data = fs.readFileSync(path.join(dirName, `../uploads/${file.filename}`),"utf-8");
+            const file_data = path.join(dirName, `../uploads/${file.filename}`);
             const uploadResponse = await uploadToCloud(file_data);
             if (uploadResponse.error) {
                 return next(createError(uploadResponse.error, 500));

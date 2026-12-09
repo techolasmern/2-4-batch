@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { v2 as cloudinary } from "cloudinary";
+import fs from "fs";
 
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_NAME,
@@ -7,12 +8,13 @@ cloudinary.config({
     api_secret: process.env.CLOUDINARY_API_SECRET
 })
 
-export const uploadToCloud = async (url) => {
+export const uploadToCloud = async (file) => {
     try {
         const uuid = crypto.randomUUID();
-        const response = await cloudinary.uploader.upload(url, {
+        const response = await cloudinary.uploader.upload(file, {
             public_id: uuid
         });
+        fs.unlinkSync(file);
         return { url: response.secure_url, error: null };
     } catch (err) {
         console.log(err);
